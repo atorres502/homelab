@@ -10,6 +10,8 @@ Everything needed to rebuild the server from a bare Debian install lives here: t
 definitions, host config (Samba, systemd units, power settings), and the scripts that apply them.
 Secrets stay out of git, and CI scans every push for leaked credentials.
 
+**Live demo:** [server status page](https://debianmediaserver.tailcb49fc.ts.net/), served from this box through Tailscale Funnel.
+
 ## Architecture
 
 ```mermaid
