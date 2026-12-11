@@ -7,3 +7,7 @@ services:
       - ./data:/app/data
     ports:
       - "3001:3001"
+    # Lets monitors reach services on the host itself (e.g. Samba on 445)
+    # via the hostname host.docker.internal; "localhost" is the container.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
