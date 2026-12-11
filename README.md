@@ -43,7 +43,6 @@ flowchart LR
     Bot <-- gateway + voice --> Discord
     Jellyfin --> Data
     Samba --> Data
-    Kuma -. health checks .-> Jellyfin & Crafty
 ```
 
 ### Design choices
@@ -55,7 +54,7 @@ flowchart LR
 | A small box shared by media transcoding, a game server and a bot | Resource limits (`mem_limit`, `cpus`) and capped json-file logs on the custom stacks |
 | Headless machine dropping offline | Sleep, suspend and hibernate targets masked by the bootstrap script |
 | Media reachable from every device on the LAN without letting anyone change it | Samba shares over `/DATA`: guests can read, only named users can write, and macOS `fruit` tuning for Finder |
-| Knowing when something breaks | **Uptime Kuma** monitors every service and publishes a status page |
+| Knowing when something breaks | **Uptime Kuma** status page, published through Tailscale Funnel |
 
 ## Services
 
