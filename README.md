@@ -2,7 +2,7 @@
 
 [![validate](https://github.com/atorres502/homelab/actions/workflows/validate.yml/badge.svg)](https://github.com/atorres502/homelab/actions/workflows/validate.yml)
 
-Infrastructure-as-code for my self-hosted media and game server: a headless Debian 13 box
+Infrastructure-as-code for my self-hosted media server: a headless Debian 13 box
 running a mix of [CasaOS](https://casaos.io)-managed apps and hand-built Docker Compose stacks,
 with zero ports forwarded on the home router.
 
@@ -17,7 +17,6 @@ Secrets stay out of git, and CI scans every push for leaked credentials.
 ```mermaid
 flowchart LR
     subgraph Internet
-        Players[Minecraft players]
         Discord[Discord API]
         Viewer[Status page visitors]
     end
@@ -30,10 +29,8 @@ flowchart LR
         direction TB
         TS[Tailscale<br/>container]
         Jellyfin[Jellyfin]
-        Crafty[Crafty Controller<br/>Minecraft]
         Kuma[Uptime Kuma]
         Bot[discbot<br/>custom image]
-        Playit[playit.gg agent<br/>systemd]
         VPN[ProtonVPN<br/>systemd]
         Samba[Samba]
         Data[("/DATA<br/>Media · AppData")]
@@ -41,8 +38,8 @@ flowchart LR
 
     Me -- private access --> TS
     Viewer -- Tailscale Funnel :3001 --> TS --> Kuma
-    Players -- tunnel --> Playit --> Crafty
     Bot <-- gateway + voice --> Discord
+    VPN -- all outbound traffic --> Internet
     Jellyfin --> Data
     Samba --> Data
 ```
@@ -51,9 +48,9 @@ flowchart LR
 
 | Problem | Solution |
 | --- | --- |
-| Expose services without opening router ports (works behind CGNAT) | **Tailscale** for private admin access; **Tailscale Funnel** to publish only the status page; **playit.gg** tunnel for the Minecraft server |
+| Expose services without opening router ports (works behind CGNAT) | **Tailscale** for private admin access; **Tailscale Funnel** to publish only the status page |
 | Keep the server's outbound traffic private | System-wide **ProtonVPN** tunnel that starts at boot, before login, via a systemd unit |
-| A small box shared by media transcoding, a game server and a bot | Resource limits (`mem_limit`, `cpus`) and capped json-file logs on the custom stacks |
+| A small box shared by media transcoding and a bot | Resource limits (`mem_limit`, `cpus`) and capped json-file logs on the custom stacks |
 | Headless machine dropping offline | Sleep, suspend and hibernate targets masked by the bootstrap script |
 | Media reachable from every device on the LAN without letting anyone change it | Samba shares over `/DATA`: guests can read, only named users can write, and macOS `fruit` tuning for Finder |
 | Knowing when something breaks | **Uptime Kuma** status page, published through Tailscale Funnel |
@@ -63,11 +60,9 @@ flowchart LR
 | Service | Managed by | Port | Purpose |
 | --- | --- | --- | --- |
 | [Jellyfin](casaos-apps/jellyfin) | CasaOS | 8097 | Media streaming (movies, TV, music, audiobooks) with hardware transcoding |
-| [Crafty Controller](casaos-apps/crafty) | CasaOS | 8111 | Minecraft server management |
 | [Tailscale](casaos-apps/tailscale) | CasaOS | 5252 | Mesh VPN and Funnel ingress |
 | [Uptime Kuma](stacks/uptime-kuma) | Compose | 3001 | Monitoring and public status page |
 | [discbot](stacks/discbot) | Compose, **custom image** | none | Discord music bot I wrote (Python, discord.py, yt-dlp, FFmpeg) |
-| playit.gg agent | systemd | none | Public tunnel for the game server |
 | ProtonVPN | systemd | none | Boot-time VPN tunnel |
 | Samba | systemd | 445 | LAN file shares |
 

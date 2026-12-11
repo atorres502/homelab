@@ -3,8 +3,7 @@
 # Idempotent: safe to re-run; each step checks state before changing it.
 #
 # Usage: sudo ./scripts/bootstrap.sh
-#   SERVICE_USER   user that owns the tunnel/VPN services (default: the sudo caller)
-#   PLAYIT_BIN     path to the playit.gg agent binary (default: ~/playit)
+#   SERVICE_USER   user that owns the VPN service and Samba write access (default: the sudo caller)
 #   SKIP_VPN=1     don't install the ProtonVPN boot unit
 set -euo pipefail
 
@@ -19,7 +18,6 @@ grep -q '^ID=debian' /etc/os-release || echo "Warning: only tested on Debian 13.
 
 SERVICE_HOME=$(getent passwd "$SERVICE_USER" | cut -d: -f6)
 SERVICE_UID=$(id -u "$SERVICE_USER")
-PLAYIT_BIN=${PLAYIT_BIN:-$SERVICE_HOME/playit}
 
 # 1. Headless box: never suspend.
 log "Masking sleep targets"
@@ -54,18 +52,14 @@ render_unit() {
   sed -e "s|@USER@|$SERVICE_USER|g" \
       -e "s|@HOME@|$SERVICE_HOME|g" \
       -e "s|@UID@|$SERVICE_UID|g" \
-      -e "s|@PLAYIT_BIN@|$PLAYIT_BIN|g" \
       "$tmpl" > "/etc/systemd/system/$name"
   log "Installed $name"
 }
 
-render_unit "$REPO_ROOT/host/systemd/playit.service.tmpl"
 [[ ${SKIP_VPN:-0} == 1 ]] || render_unit "$REPO_ROOT/host/systemd/protonvpn-boot.service.tmpl"
 
 systemctl daemon-reload
-systemctl enable playit.service >/dev/null
 [[ ${SKIP_VPN:-0} == 1 ]] || systemctl enable protonvpn-boot.service >/dev/null
-[[ -x $PLAYIT_BIN ]] || echo "Note: playit agent not found at $PLAYIT_BIN; download it before starting playit.service." >&2
 
 # 6. Self-managed Compose stacks.
 log "Deploying stacks"

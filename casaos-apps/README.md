@@ -13,5 +13,4 @@ installed. To restore an app, use **CasaOS → App Store → Custom Install → 
 | App | Web UI port | Notes |
 | --- | --- | --- |
 | Jellyfin | 8097 | Hardware transcoding through `/dev/dri`; media library on an external drive mounted at `/Media` |
-| Crafty Controller | 8111 (HTTPS) | Java and Bedrock ports for multiple Minecraft servers |
 | Tailscale | 5252 | Host networking, so tailnet peers can reach every service; state lives outside the repo |
