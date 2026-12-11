@@ -1,5 +1,7 @@
 # Homelab Media Server
 
+[![validate](https://github.com/atorres502/homelab/actions/workflows/validate.yml/badge.svg)](https://github.com/atorres502/homelab/actions/workflows/validate.yml)
+
 Infrastructure-as-code for my self-hosted media and game server: a headless Debian 13 box
 running a mix of [CasaOS](https://casaos.io)-managed apps and hand-built Docker Compose stacks,
 with zero ports forwarded on the home router.
