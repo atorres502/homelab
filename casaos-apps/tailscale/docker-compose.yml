@@ -1,0 +1,39 @@
+name: tailscale
+services:
+  tailscale:
+    cap_add:
+    - NET_ADMIN
+    - NET_RAW
+    container_name: tailscale
+    deploy:
+      resources:
+        reservations:
+          memory: '134217728'
+    entrypoint:
+    - /bin/sh
+    - -c
+    - tailscaled --state=/var/lib/tailscale/tailscaled.state & sleep 10; tailscale web --listen 0.0.0.0:5252
+    environment:
+      TS_STATE_DIR: /var/lib/tailscale
+    image: tailscale/tailscale:v1.98.3
+    labels:
+      icon: https://cdn.jsdelivr.net/gh/IceWhaleTech/CasaOS-AppStore@main/Apps/Tailscale/icon.svg
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+    - type: bind
+      source: /DATA/AppData/$AppID
+      target: /var/lib/tailscale
+    - type: bind
+      source: /dev/net/tun
+      target: /dev/net/tun
+networks:
+  default:
+    name: tailscale_default
+x-casaos:
+  main: tailscale
+  category: Networking
+  index: /
+  port_map: '5252'
+  title:
+    en_US: Tailscale

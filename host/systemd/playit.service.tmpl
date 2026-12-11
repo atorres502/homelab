@@ -1,0 +1,17 @@
+# playit.gg tunnel agent: exposes the Crafty-managed Minecraft server publicly
+# without opening ports on the home router (CGNAT-friendly).
+# Rendered by scripts/bootstrap.sh: @USER@, @HOME@ and @PLAYIT_BIN@ are substituted at install time.
+[Unit]
+Description=playit.gg tunnel host
+After=network-online.target
+
+[Service]
+Type=forking
+Restart=no
+User=@USER@
+WorkingDirectory=@HOME@
+ExecStart=/usr/bin/screen -d -m -S playit.gg @PLAYIT_BIN@
+ExecStop=/usr/bin/screen -S playit.gg -X quit
+
+[Install]
+WantedBy=multi-user.target

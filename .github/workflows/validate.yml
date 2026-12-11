@@ -1,0 +1,56 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  compose:
+    name: Compose config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate every compose file
+        run: |
+          set -e
+          for f in $(find stacks casaos-apps -name docker-compose.yml); do
+            dir=$(dirname "$f")
+            # Stacks that read secrets from .env get a dummy copy of the example file.
+            [ -f "$dir/.env.example" ] && cp "$dir/.env.example" "$dir/.env"
+            echo "::group::$f"
+            docker compose -f "$f" config --quiet
+            echo "::endgroup::"
+          done
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dockerfiles (hadolint)
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          recursive: true
+          failure-threshold: error
+      - name: Shell scripts (shellcheck)
+        run: shellcheck scripts/*.sh
+      - name: Python (ruff)
+        run: pipx run ruff==0.17.7 check stacks/ scripts/
+      - name: Samba config (testparm)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq samba >/dev/null
+          sed 's/@USER@/ci/' host/samba/smb.casa.conf.tmpl > /tmp/smb.casa.conf
+          sed 's|include=/etc/samba/smb.casa.conf|include=/tmp/smb.casa.conf|' host/samba/smb.conf > /tmp/smb.conf
+          testparm -s /tmp/smb.conf

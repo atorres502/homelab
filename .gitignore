@@ -1,0 +1,27 @@
+# Secrets: never commit
+.env
+*.env
+!.env.example
+cookies*.txt
+*.key
+*.pem
+tailscale-state/
+
+# Runtime state / app data
+data/
+**/config/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+logs/
+backups/
+
+# Third-party binaries
+playit*
+!host/systemd/playit.service.tmpl
+
+# Python
+__pycache__/
+*.pyc
+.venv/

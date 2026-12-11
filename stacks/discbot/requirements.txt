@@ -1,0 +1,4 @@
+discord.py[voice]>=2.5
+davey>=0.1.6,<0.2
+yt-dlp
+python-dotenv

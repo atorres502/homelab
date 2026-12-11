@@ -1,0 +1,21 @@
+# Brings up a system-wide ProtonVPN tunnel at boot, before anyone logs in.
+# The ProtonVPN CLI expects a user D-Bus session, so it is wrapped in dbus-run-session
+# and pointed at the user's runtime dir.
+# Rendered by scripts/bootstrap.sh: @USER@ and @UID@ are substituted at install time.
+[Unit]
+Description=ProtonVPN CLI System-Wide Boot Tunnel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+RemainAfterExit=yes
+Environment=XDG_RUNTIME_DIR=/run/user/@UID@
+ExecStart=/usr/bin/dbus-run-session -- /usr/bin/protonvpn connect --fastest
+ExecStop=/usr/bin/dbus-run-session -- /usr/bin/protonvpn disconnect
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

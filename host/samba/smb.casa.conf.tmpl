@@ -1,0 +1,34 @@
+# Samba shares (CasaOS writes this file as /etc/samba/smb.casa.conf).
+# Anyone on the LAN can browse and read; only @USER@ and root can write.
+# Rendered by scripts/bootstrap.sh: @USER@ is substituted at install time.
+# Writers need a Samba password: sudo smbpasswd -a <user>
+
+[DATA]
+comment = CasaOS share DATA
+path = /DATA
+browseable = Yes
+guest ok = Yes
+read only = Yes
+write list = @USER@ root
+create mask = 0777
+directory mask = 0777
+
+[Music]
+comment = CasaOS share Music
+path = /media/devmon/New Volume/Media/Music
+browseable = Yes
+guest ok = Yes
+read only = Yes
+write list = @USER@ root
+create mask = 0777
+directory mask = 0777
+
+[Movies]
+comment = CasaOS share Movies
+path = /media/devmon/New Volume/Media/Movies
+browseable = Yes
+guest ok = Yes
+read only = Yes
+write list = @USER@ root
+create mask = 0777
+directory mask = 0777
