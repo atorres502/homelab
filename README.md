@@ -129,3 +129,10 @@ On every push, [`validate.yml`](.github/workflows/validate.yml) does the followi
 - [ ] Automated backups of `/DATA/AppData` (restic to off-site storage)
 - [ ] Pin image tags and let Renovate open update PRs
 - [ ] Move host setup from shell into Ansible
+
+## How this was built
+
+I built and run this server myself: the hardware, the OS install, the CasaOS apps, the networking
+and the Compose stacks. I used AI assistance (Claude) to turn that setup into a documented,
+reproducible repository, including the bootstrap and export scripts, the CI pipeline and these docs.
+I've reviewed everything here and can walk through any part of it.
